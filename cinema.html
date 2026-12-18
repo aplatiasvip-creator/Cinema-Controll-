@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinema Control</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&display=swap');
+    :root{--ink:#17191d;--muted:#777a81;--paper:#f3f1ec;--panel:#fff;--line:#deddd7;--red:#ef4f44;--red-dark:#b9322a;--yellow:#f1c84b;--green:#56b98c;--shadow:0 18px 50px rgba(27,29,32,.09)}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:Manrope,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+    .shell{min-height:100vh;display:grid;grid-template-columns:230px 1fr}.sidebar{position:sticky;top:0;height:100vh;background:#1b1d21;color:#fff;padding:24px 18px;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:800}.brand-mark{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--red);font-size:18px}.side-label{margin:42px 8px 10px;color:#858990;font:500 10px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#aaaeb5;border-radius:8px;padding:12px 13px;display:flex;align-items:center;gap:10px;text-align:left;font-size:13px}.nav button:hover,.nav button.active{background:#292c32;color:#fff}.nav button.active::before{content:"";width:3px;height:17px;border-radius:3px;background:var(--red)}.status-card{margin-top:auto;border:1px solid #35383e;border-radius:10px;padding:14px;color:#aaaeb5;font-size:12px;line-height:1.7}.status-card strong{color:#fff;display:block}.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}
+    .main{min-width:0}.topbar{height:74px;padding:0 38px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.76);border-bottom:1px solid var(--line);backdrop-filter:blur(12px);position:sticky;top:0;z-index:4}.topbar h1{margin:0;font-size:20px;letter-spacing:-.03em}.top-actions{display:flex;align-items:center;gap:10px}.clock{color:var(--muted);font:500 12px 'DM Mono',monospace;margin-right:8px}.operator{width:34px;height:34px;border-radius:50%;background:#e8e6df;display:grid;place-items:center;font-size:12px;font-weight:800}.content{width:min(1180px,calc(100% - 76px));margin:34px auto 60px}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.75fr);gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.card-head{min-height:58px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.card-head h2{margin:0;font-size:14px}.badge{border-radius:20px;background:#edf0f7;color:#616978;padding:6px 9px;font:500 10px 'DM Mono',monospace}
+    .now-playing{padding:18px;display:grid;grid-template-columns:112px 1fr;gap:18px}.poster{min-height:158px;border-radius:9px;overflow:hidden;background:linear-gradient(145deg,#172c3e 10%,#d85b48 58%,#f2c46d);position:relative;display:flex;align-items:end;padding:12px}.poster::before{content:"";position:absolute;width:130px;height:130px;border:18px solid rgba(255,255,255,.12);border-radius:50%;top:-65px;right:-70px}.poster-title{position:relative;color:#fff;font-weight:800;font-size:16px;line-height:1.05;letter-spacing:-.04em}.show-info{display:flex;flex-direction:column}.show-title{margin:3px 0 4px;font-size:25px;letter-spacing:-.05em}.show-meta{color:var(--muted);font-size:12px}.show-meta span+span::before{content:"·";margin:0 7px}.timer{margin:auto 0 12px;display:grid;grid-template-columns:repeat(3,70px);gap:7px}.time-box{background:#f5f4ef;border:1px solid var(--line);border-radius:7px;text-align:center;padding:8px 5px}.time-box strong{display:block;font:500 21px 'DM Mono',monospace}.time-box span{color:var(--muted);font-size:9px;text-transform:uppercase}.transport{display:flex;gap:8px}.transport button{border:1px solid var(--line);background:#fff;border-radius:7px;min-height:42px;padding:0 14px;font-size:12px;font-weight:800}.transport .start{background:var(--ink);color:#fff;border-color:var(--ink);min-width:114px}.transport .pause{background:var(--yellow);border-color:#dfb93c}.transport .pause.paused{background:var(--green);border-color:#48a77e}
+    .schedule{margin-top:18px}.schedule-body{padding:12px 18px 18px}.schedule-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.screen{border:1px solid var(--line);border-radius:8px;padding:11px;background:#fafafa;text-align:left}.screen-top{display:flex;justify-content:space-between;color:var(--muted);font:500 10px 'DM Mono',monospace}.screen-title{margin-top:15px;font-size:12px;font-weight:800}.screen-time{color:var(--muted);font-size:11px;margin-top:4px}.screen.active{border-color:var(--red);background:#fff7f5}.screen.active .screen-top{color:var(--red-dark)}
+    .side-stack{display:grid;gap:18px;align-content:start}.content-card{padding:18px}.field-label{display:block;color:var(--muted);font:500 10px 'DM Mono',monospace;text-transform:uppercase;margin:0 0 8px}.field-label-small{margin-bottom:8px}.field select,.field input,.field textarea,select,input,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:7px;color:var(--ink);outline:0}select,input{height:42px;padding:0 11px}textarea{min-height:74px;resize:vertical;padding:10px 11px;line-height:1.5}.field+.field{margin-top:14px}.two-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full-button{width:100%;height:42px;margin-top:12px;border:0;border-radius:7px;background:var(--ink);color:#fff;font-size:12px;font-weight:800}.switch-row{display:flex;align-items:center;justify-content:space-between;min-height:38px;font-size:12px}.switch{position:relative;width:38px;height:22px;border:0;border-radius:20px;background:#d4d5d1;padding:0;transition:.2s}.switch::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 4px #0002}.switch.on{background:var(--green)}.switch.on::after{left:19px}.lights{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.lights button{border:1px solid var(--line);background:#fff;border-radius:7px;height:36px;color:var(--muted);font-size:11px}.lights button.active{border-color:var(--yellow);background:#fff4bd;color:var(--ink);font-weight:800}.announce-options{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 10px}.chip{border:1px solid var(--line);background:#fff;border-radius:20px;height:31px;font-size:10px;color:var(--muted)}.chip.active{background:#e8ecff;border-color:#aeb9ef;color:#4c61ba}.hr-button{background:#fff0ed;color:var(--red-dark);border:1px solid #efbbb4}.toast{position:fixed;right:24px;bottom:24px;z-index:10;background:#202226;color:#fff;border-radius:8px;padding:13px 16px;font-size:12px;box-shadow:0 12px 30px #0003;transform:translateY(90px);opacity:0;transition:.25s}.toast.show{transform:translateY(0);opacity:1}
+    @media(max-width:980px){.shell{grid-template-columns:76px 1fr}.sidebar{padding:24px 12px}.brand span:last-child,.side-label,.nav button span,.status-card{display:none}.nav button{justify-content:center}.nav button.active::before{display:none}.layout{grid-template-columns:1fr}}@media(max-width:680px){.shell{display:block}.sidebar{height:64px;position:fixed;bottom:0;top:auto;width:100%;z-index:8;flex-direction:row;padding:8px 12px}.brand,.status-card{display:none}.nav{width:100%;grid-template-columns:repeat(4,1fr)}.nav button{flex-direction:column;gap:3px;padding:5px;font-size:9px}.nav button span{display:block}.topbar{height:64px;padding:0 16px}.clock{display:none}.content{width:calc(100% - 24px);margin:18px auto 86px}.now-playing{grid-template-columns:82px 1fr}.poster{min-height:140px}.poster-title{font-size:12px}.show-title{font-size:18px}.timer{grid-template-columns:repeat(3,52px)}.time-box strong{font-size:16px}.transport button{padding:0 9px}.transport .start{min-width:76px}.schedule-grid{grid-template-columns:repeat(2,1fr)}}
+    .login-screen{position:fixed;inset:0;z-index:100;background:#17191d;display:grid;place-items:center;padding:20px}.login-screen.hidden{display:none}.login-box{width:min(390px,100%);background:#fff;border-radius:14px;padding:34px;text-align:center;box-shadow:0 24px 80px #0006}.login-logo{width:52px;height:52px;margin:0 auto 18px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:22px}.login-box h2{margin:0 0 7px;font-size:24px}.login-box p{margin:0 0 20px;color:var(--muted);font-size:13px}.pin-input{height:54px;text-align:center;font:500 24px 'DM Mono',monospace;letter-spacing:.45em}.login-error{min-height:20px;margin:10px 0 0;color:var(--red-dark);font-size:12px}.login-error.shake{animation:shake .25s}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}.login-box .full-button{margin-top:8px}.settings-highlight{outline:3px solid #ef4f4440;outline-offset:4px}
+    .catalog-add{display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:8px}.catalog-add input{min-width:0}.catalog-add button{height:42px;border:1px solid var(--line);border-radius:7px;background:#f5f4ef;color:var(--ink);font-size:11px;font-weight:800;padding:0 10px}.catalog-count{display:block;margin-top:8px;color:var(--muted);font-size:10px}
+  </style>
+</head>
+<body>
+  <div class="login-screen" id="login-screen">
+    <div class="login-box">
+      <div class="login-logo">▶</div>
+      <h2>Cinema Control</h2>
+      <p>Enter the 4-digit operator PIN</p>
+      <input class="pin-input" id="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Operator PIN">
+      <div class="login-error" id="login-error" role="alert"></div>
+      <button class="full-button" id="unlock-button">Unlock control panel</button>
+    </div>
+  </div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">▶</span><span>Cinema Control</span></div>
+      <div class="side-label">Main</div>
+      <nav class="nav">
+        <button class="active" data-section="dashboard"><b>◫</b><span>Dashboard</span></button>
+        <button data-section="schedule"><b>◷</b><span>Schedule</span></button>
+        <button data-section="content"><b>▤</b><span>Library</span></button>
+        <button data-section="settings"><b>⚙</b><span>Settings</span></button>
+      </nav>
+      <div class="status-card"><strong><span class="status-dot"></span>System online</strong>4 screens connected<br>Audio synchronized</div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><h1>Show Control</h1><div class="top-actions"><span class="clock" id="clock">00:00:00</span><button class="chip operator" id="operator-button">JD</button></div></header>
+      <div class="content">
+        <div class="layout">
+          <div>
+            <section class="card">
+              <div class="card-head"><h2>Now playing</h2><span class="badge" id="play-state">LIVE · SCREEN 1</span></div>
+              <div class="now-playing">
+                <div class="poster"><div class="poster-title" id="poster-title">The<br>Last Horizon</div></div>
+                <div class="show-info">
+                  <div class="show-meta"><span id="show-type">MOVIE</span><span id="show-rating">PG-13</span><span id="show-length">128 min</span></div>
+                  <h2 class="show-title" id="show-title">The Last Horizon</h2>
+                  <div class="timer">
+                    <div class="time-box"><strong id="elapsed">01:24</strong><span>Elapsed</span></div>
+                    <div class="time-box"><strong id="remaining">126:36</strong><span>Remaining</span></div>
+                    <div class="time-box"><strong id="audience">186</strong><span>Seats</span></div>
+                  </div>
+                  <div class="transport"><button class="start" id="start-show">▶ Start show</button><button class="pause" id="pause-show">Ⅱ Pause</button><button id="stop-show">■ Stop</button></div>
+                </div>
+              </div>
+            </section>
+            <section class="card schedule" id="schedule-section">
+              <div class="card-head"><h2>Today's schedule</h2><span class="badge" id="today-date">DEC 18</span></div>
+              <div class="schedule-body"><div class="schedule-grid">
+                <button class="screen active" data-screen="Screen 1" data-title="The Last Horizon" data-type="MOVIE" data-rating="PG-13" data-length="128 min"><div class="screen-top"><span>SCREEN 1</span><span>LIVE</span></div><div class="screen-title">The Last Horizon</div><div class="screen-time">18:30 · 128 min</div></button>
+                <button class="screen" data-screen="Screen 2" data-title="Neon District" data-type="SERIES" data-rating="TV-MA" data-length="52 min"><div class="screen-top"><span>SCREEN 2</span><span>UP NEXT</span></div><div class="screen-title">Neon District</div><div class="screen-time">19:15 · Episode 4</div></button>
+                <button class="screen" data-screen="Screen 3" data-title="Wild Current" data-type="DOCUMENTARY" data-rating="PG" data-length="94 min"><div class="screen-top"><span>SCREEN 3</span><span>OPEN</span></div><div class="screen-title">Wild Current</div><div class="screen-time">20:00 · 94 min</div></button>
+                <button class="screen" data-screen="Screen 4" data-title="Midnight Express" data-type="MOVIE" data-rating="R" data-length="116 min"><div class="screen-top"><span>SCREEN 4</span><span>OPEN</span></div><div class="screen-title">Midnight Express</div><div class="screen-time">20:30 · 116 min</div></button>
+                <button class="screen" data-screen="Screen 1" data-title="Echoes of Tomorrow" data-type="MOVIE" data-rating="PG-13" data-length="121 min"><div class="screen-top"><span>SCREEN 1</span><span>LATER</span></div><div class="screen-title">Echoes of Tomorrow</div><div class="screen-time">21:00 · 121 min</div></button>
+                <button class="screen" data-screen="Screen 2" data-title="Beyond the Sky" data-type="MOVIE" data-rating="PG" data-length="109 min"><div class="screen-top"><span>SCREEN 2</span><span>LATER</span></div><div class="screen-title">Beyond the Sky</div><div class="screen-time">21:20 · 109 min</div></button>
+                <button class="screen" data-screen="Screen 3" data-title="The Silent Harbor" data-type="MOVIE" data-rating="R" data-length="132 min"><div class="screen-top"><span>SCREEN 3</span><span>LATER</span></div><div class="screen-title">The Silent Harbor</div><div class="screen-time">22:00 · 132 min</div></button>
+                <button class="screen" data-screen="Screen 4" data-title="Code Red" data-type="SERIES" data-rating="TV-14" data-length="45 min"><div class="screen-top"><span>SCREEN 4</span><span>LATER</span></div><div class="screen-title">Code Red</div><div class="screen-time">22:30 · Episode 7</div></button>
+                <button class="screen" data-screen="Screen 1" data-title="Golden Hour" data-type="ROMANCE" data-rating="PG-13" data-length="104 min"><div class="screen-top"><span>SCREEN 1</span><span>LATER</span></div><div class="screen-title">Golden Hour</div><div class="screen-time">23:00 · 104 min</div></button>
+                <button class="screen" data-screen="Screen 2" data-title="Ocean Kingdom" data-type="DOCUMENTARY" data-rating="G" data-length="88 min"><div class="screen-top"><span>SCREEN 2</span><span>LATER</span></div><div class="screen-title">Ocean Kingdom</div><div class="screen-time">23:30 · 88 min</div></button>
+                <button class="screen" data-screen="Screen 3" data-title="Shadow Protocol" data-type="THRILLER" data-rating="R" data-length="118 min"><div class="screen-top"><span>SCREEN 3</span><span>LATER</span></div><div class="screen-title">Shadow Protocol</div><div class="screen-time">00:10 · 118 min</div></button>
+                <button class="screen" data-screen="Screen 4" data-title="Kingdoms Fall" data-type="MOVIE" data-rating="PG-13" data-length="142 min"><div class="screen-top"><span>SCREEN 4</span><span>LATER</span></div><div class="screen-title">Kingdoms Fall</div><div class="screen-time">00:45 · 142 min</div></button>
+              </div></div>
+            </section>
+          </div>
+          <aside class="side-stack">
+            <section class="card content-card" id="playback-section">
+              <div class="card-head" style="margin:-18px -18px 14px;padding:14px 18px"><h2>Playback setup</h2></div>
+              <div class="field"><label class="field-label" for="title-select">Title</label><select id="title-select">
+                <option>The Last Horizon</option>
+                <option>Neon District — Episode 4</option>
+                <option>Wild Current</option>
+                <option>Midnight Express</option>
+                <option>Echoes of Tomorrow</option>
+                <option>Beyond the Sky</option>
+                <option>The Silent Harbor</option>
+                <option>Code Red — Episode 7</option>
+                <option>Golden Hour</option>
+                <option>Ocean Kingdom</option>
+                <option>Shadow Protocol</option>
+                <option>Kingdoms Fall</option>
+                <option>After the Storm</option>
+                <option>Fireline</option>
+                <option>Parallel Lines</option>
+                <option>Final Summer</option>
+                <option>Dark Water</option>
+                <option>Tomorrow's City</option>
+                <option>The Long Run</option>
+                <option>Lost Signal</option>
+                <option>The Mask</option>
+                <option>Interstellar</option>
+                <optgroup label="Greek cinema">
+                  <option>Πολίτικη Κουζίνα (A Touch of Spice)</option>
+                  <option>Safe Sex</option>
+                  <option>Κυνόδοντας (Dogtooth)</option>
+                  <option>Το Τανγκό των Χριστουγέννων</option>
+                  <option>Ζορμπάς ο Έλληνας (Zorba the Greek)</option>
+                  <option>Ένας Ιππότης για τη Βασίλισσα</option>
+                  <option>Ο Αλέξανδρος και η Μεταμφίεση</option>
+                  <option>Μια Ταινία για Μους</option>
+                </optgroup>
+              </select>
+              <div class="catalog-add">
+                <input id="custom-title" type="text" placeholder="Add any movie or series">
+                <button id="add-title" type="button">Add</button>
+              </div>
+              <span class="catalog-count" id="catalog-count"></span>
+              </div>
+              <div class="two-fields" style="margin-top:14px"><div><label class="field-label" for="start-date">Date</label><input id="start-date" type="date"></div><div><label class="field-label" for="start-time">Start time</label><input id="start-time" type="time" value="18:30"></div></div>
+              <button class="full-button" id="schedule-show">Add to schedule</button>
+            </section>
+            <section class="card content-card" id="room-section">
+              <div class="card-head" style="margin:-18px -18px 14px;padding:14px 18px"><h2>Room controls</h2></div>
+              <div class="switch-row"><span>Entrance doors</span><button class="switch on" data-switch="Entrance doors" aria-label="Entrance doors"></button></div>
+              <div class="switch-row"><span>Exit doors</span><button class="switch on" data-switch="Exit doors" aria-label="Exit doors"></button></div>
+              <div class="switch-row"><span>Screen 1 curtains</span><button class="switch on" data-switch="Screen 1 curtains" aria-label="Screen 1 curtains"></button></div>
+              <label class="field-label" style="margin-top:12px">House lights</label>
+              <div class="lights"><button data-light="0">Off</button><button data-light="30">Low</button><button class="active" data-light="60">Medium</button><button data-light="100">Full</button></div>
+            </section>
+            <section class="card content-card" id="announcements-section">
+              <div class="card-head" style="margin:-18px -18px 14px;padding:14px 18px"><h2>Announcements</h2></div>
+              <div class="announce-options"><button class="chip" data-message="Please take your seats. The show starts soon.">Before show</button><button class="chip" data-message="Please silence your mobile phones. Enjoy the show.">Silence phones</button><button class="chip" data-message="Intermission. Please follow the exit signs when leaving.">Intermission</button></div>
+              <textarea id="announcement" placeholder="Write an announcement..."></textarea>
+              <button class="full-button" id="make-announcement">Broadcast announcement</button>
+              <button class="full-button hr-button" id="call-hr">Call HR / Management</button>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    const loginScreen=document.querySelector('#login-screen');
+    const pinInput=document.querySelector('#pin-input');
+    const loginError=document.querySelector('#login-error');
+    function unlockPanel(){
+      if(pinInput.value==='2706'){
+        loginScreen.classList.add('hidden');
+        loginError.textContent='';
+        notify('Control panel unlocked');
+        sendDiscordLog('Operator unlocked','Access granted');
+        return;
+      }
+      loginError.textContent='Incorrect PIN';
+      loginError.classList.remove('shake');
+      void loginError.offsetWidth;
+      loginError.classList.add('shake');
+      pinInput.select();
+      sendDiscordLog('Invalid PIN attempt','Access denied');
+    }
+    document.querySelector('#unlock-button').addEventListener('click',unlockPanel);
+    pinInput.addEventListener('keydown',event=>{if(event.key==='Enter')unlockPanel()});
+    pinInput.addEventListener('input',()=>pinInput.value=pinInput.value.replace(/\D/g,'').slice(0,4));
+    function lockPanel(){
+      loginScreen.classList.remove('hidden');
+      pinInput.value='';
+      loginError.textContent='';
+      setTimeout(()=>pinInput.focus(),50);
+    }
+    document.querySelector('#operator-button').addEventListener('click',()=>{lockPanel();notify('Operator panel locked')});
+    setTimeout(()=>{if(!loginScreen.classList.contains('hidden'))pinInput.focus()},100);
+
+    const toast=document.querySelector('#toast');let toastTimer;
+    const DISCORD_WEBHOOK='https://discord.com/api/webhooks/1583399100190167150/lr1Gz49galsaiGyd6HEA-_oGeQMMRAemNlqlwx6IERY3WioXRm7ClrqAFZmM83JpkFn5';
+    async function sendDiscordLog(action,details=''){
+      const payload={
+        username:'Cinema Control Logs',
+        embeds:[{
+          title:'Cinema Control Action',
+          color:15158332,
+          fields:[
+            {name:'Action',value:String(action).slice(0,1024),inline:false},
+            {name:'Details',value:String(details||'-').slice(0,1024),inline:false},
+            {name:'Time',value:new Date().toLocaleString(),inline:true}
+          ]
+        }]
+      };
+      try{
+        await fetch(DISCORD_WEBHOOK,{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(payload)
+        });
+      }catch(error){
+        console.warn('Discord log delivery failed:',error);
+      }
+    }
+    function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
+    setInterval(()=>{document.querySelector('#clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})},1000);
+    const date=new Date();document.querySelector('#start-date').value=date.toISOString().slice(0,10);document.querySelector('#today-date').textContent=date.toLocaleDateString('en-US',{month:'short',day:'2-digit'}).toUpperCase();
+    let running=true,elapsedSeconds=84,remainingSeconds=7596;const elapsedEl=document.querySelector('#elapsed'),remainingEl=document.querySelector('#remaining');
+    function formatTime(seconds){const hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60),secs=seconds%60;return(hours?String(hours).padStart(2,'0')+':':'')+String(minutes).padStart(2,'0')+':'+String(secs).padStart(2,'0')}
+    setInterval(()=>{if(!running)return;elapsedSeconds++;remainingSeconds=Math.max(0,remainingSeconds-1);elapsedEl.textContent=formatTime(elapsedSeconds);remainingEl.textContent=formatTime(remainingSeconds)},1000);
+    const pauseButton=document.querySelector('#pause-show');
+    pauseButton.addEventListener('click',()=>{running=!running;pauseButton.classList.toggle('paused',!running);pauseButton.textContent=running?'Ⅱ Pause':'▶ Resume';document.querySelector('#play-state').textContent=running?'LIVE · SCREEN 1':'PAUSED · SCREEN 1';notify(running?'Show resumed':'Show paused')});
+    document.querySelector('#start-show').addEventListener('click',()=>{running=true;pauseButton.classList.remove('paused');pauseButton.textContent='Ⅱ Pause';document.querySelector('#play-state').textContent='LIVE · SCREEN 1';notify('Show started on Screen 1')});
+    document.querySelector('#stop-show').addEventListener('click',()=>{running=false;elapsedSeconds=0;elapsedEl.textContent='00:00';pauseButton.classList.remove('paused');pauseButton.textContent='Ⅱ Pause';document.querySelector('#play-state').textContent='STOPPED · SCREEN 1';notify('Show stopped')});
+    document.querySelectorAll('.screen').forEach(screen=>screen.addEventListener('click',()=>{document.querySelectorAll('.screen').forEach(item=>item.classList.remove('active'));screen.classList.add('active');document.querySelector('#show-title').textContent=screen.dataset.title;document.querySelector('#poster-title').innerHTML=screen.dataset.title.replace(' ','<br>');document.querySelector('#show-type').textContent=screen.dataset.type;document.querySelector('#show-rating').textContent=screen.dataset.rating;document.querySelector('#show-length').textContent=screen.dataset.length;document.querySelector('#play-state').textContent='READY · '+screen.dataset.screen.toUpperCase();notify(screen.dataset.screen+' selected')}));
+    document.querySelector('#title-select').addEventListener('change',event=>{
+      const title=event.target.value.replace(/ — Episode 4| — Episode 7/,'');
+      document.querySelector('#show-title').textContent=title;
+      document.querySelector('#poster-title').innerHTML=title.replace(/^(The|A)\s/i,'$1<br>').replace(/\n/g,' ');
+      notify(title+' selected for playback');
+      sendDiscordLog('Title selected',title);
+    });
+    const titleSelect=document.querySelector('#title-select');
+    const customTitle=document.querySelector('#custom-title');
+    const catalogCount=document.querySelector('#catalog-count');
+    let customTitles=[];
+    try{customTitles=JSON.parse(localStorage.getItem('cinemaCustomTitles'))||[]}catch(error){customTitles=[]}
+    function updateCatalogCount(){
+      catalogCount.textContent='Catalog titles: '+titleSelect.options.length+(customTitles.length?' · '+customTitles.length+' custom saved':'');
+    }
+    customTitles.forEach(title=>{
+      const option=document.createElement('option');
+      option.textContent=title;
+      titleSelect.appendChild(option);
+    });
+    updateCatalogCount();
+    document.querySelector('#add-title').addEventListener('click',()=>{
+      const title=customTitle.value.trim();
+      if(!title){notify('Enter a movie or series title');return}
+      if(!Array.from(titleSelect.options).some(option=>option.textContent.toLowerCase()===title.toLowerCase())){
+        const option=document.createElement('option');
+        option.textContent=title;
+        titleSelect.appendChild(option);
+        customTitles.push(title);
+        localStorage.setItem('cinemaCustomTitles',JSON.stringify(customTitles));
+      }
+      titleSelect.value=title;
+      titleSelect.dispatchEvent(new Event('change'));
+      customTitle.value='';
+      updateCatalogCount();
+      notify(title+' added to the catalog');
+      sendDiscordLog('Custom title added',title);
+    });
+    customTitle.addEventListener('keydown',event=>{if(event.key==='Enter')document.querySelector('#add-title').click()});
+    document.querySelector('#schedule-show').addEventListener('click',()=>{const title=document.querySelector('#title-select').value,date=document.querySelector('#start-date').value,time=document.querySelector('#start-time').value;notify(title+' scheduled for '+date+' at '+time)});
+    document.querySelectorAll('.switch').forEach(control=>{
+      control.addEventListener('click',()=>{
+        control.classList.toggle('on');
+        const state=control.classList.contains('on')?' enabled':' disabled';
+        notify(control.dataset.switch+state);
+        sendDiscordLog('Room control changed',control.dataset.switch+state);
+      });
+    });
+    document.querySelectorAll('.lights button').forEach(control=>control.addEventListener('click',()=>{document.querySelectorAll('.lights button').forEach(item=>item.classList.remove('active'));control.classList.add('active');notify(control.dataset.light==='0'?'House lights off':'House lights set to '+control.textContent)}));
+    document.querySelectorAll('.chip[data-message]').forEach(chip=>chip.addEventListener('click',()=>{document.querySelectorAll('.chip[data-message]').forEach(item=>item.classList.remove('active'));chip.classList.add('active');document.querySelector('#announcement').value=chip.dataset.message}));
+    document.querySelector('#make-announcement').addEventListener('click',()=>{const message=document.querySelector('#announcement').value.trim();if(!message){notify('Write or choose an announcement first');return}if('speechSynthesis' in window){const speech=new SpeechSynthesisUtterance(message);speech.lang='en-US';speech.rate=.95;window.speechSynthesis.cancel();window.speechSynthesis.speak(speech)}notify('Announcement broadcast')});
+    document.querySelector('#call-hr').addEventListener('click',()=>{const reason=prompt('Reason for calling HR / management:');if(!reason||!reason.trim())return;notify('Management alerted: '+reason.trim())});
+    document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{
+      document.querySelectorAll('.nav button').forEach(item=>item.classList.remove('active'));
+      button.classList.add('active');
+      document.querySelectorAll('.settings-highlight').forEach(item=>item.classList.remove('settings-highlight'));
+      const section=button.dataset.section;
+      if(section==='schedule'){
+        document.querySelector('#schedule-section').scrollIntoView({behavior:'smooth',block:'start'});
+      }else if(section==='content'){
+        document.querySelector('#playback-section').scrollIntoView({behavior:'smooth',block:'center'});
+        document.querySelector('#playback-section').classList.add('settings-highlight');
+      }else if(section==='settings'){
+        document.querySelector('#room-section').scrollIntoView({behavior:'smooth',block:'center'});
+        document.querySelector('#room-section').classList.add('settings-highlight');
+      }else{
+        window.scrollTo({top:0,behavior:'smooth'});
+      }
+      notify(button.textContent.trim()+' view selected');
+    }));
+    document.addEventListener('click',event=>{
+      const button=event.target.closest('button');
+      if(!button||button.id==='unlock-button'||button.id==='operator-button')return;
+      const label=button.innerText.trim().replace(/\s+/g,' ').slice(0,200)||button.getAttribute('aria-label')||button.id||'Button';
+      sendDiscordLog('Button pressed',label);
+    });
+    document.querySelectorAll('select,input,textarea').forEach(control=>{
+      if(control.id==='pin-input')return;
+      control.addEventListener('change',()=>{
+        sendDiscordLog('Setting changed',control.id+': '+(control.type==='password'?'hidden':control.value));
+      });
+    });
+    sendDiscordLog('Cinema panel opened','Page loaded');
+  </script>
+</body>
+</html>
